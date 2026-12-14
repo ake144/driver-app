@@ -1,0 +1,73 @@
+name: driver_app
+description: Bioevera Driver — order management and delivery tracking for Bioevera drivers.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  get: ^4.6.6
+
+  # HTTP Client
+  dio: ^5.3.1
+
+  # Secure Storage
+  flutter_secure_storage: ^9.0.0
+
+  # Local Storage
+  shared_preferences: ^2.2.0
+
+  # Localization
+  intl: ^0.18.1
+
+  # Image Handling
+  cached_network_image: ^3.2.3
+  image_picker: ^0.8.7+1
+
+  # Permissions
+  permission_handler: ^11.4.0
+
+  # Maps & Geolocation
+  google_maps_flutter: ^2.2.8
+  geolocator: ^9.0.2
+
+  # Logging
+  logger: ^2.0.1
+
+  # URL Launcher
+  url_launcher: ^6.1.0
+
+  # Push Notifications
+  firebase_core: ^2.24.0
+  firebase_messaging: ^14.6.0
+
+  # Brand typography (Inter + Playfair Display, matching bioevera.com)
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^2.0.0
+
+  # Generates Android/iOS launcher icons from assets/icon
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#F5F7EE"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"

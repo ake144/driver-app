@@ -1,0 +1,102 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build Release
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            platform: android
+            artifact: app-release.aab
+          - os: macos-latest
+            platform: ios
+            artifact: Runner.ipa
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.13.0'
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          flutter pub get
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Build Android Release
+        if: matrix.platform == 'android'
+        run: |
+          flutter build appbundle \
+            --release \
+            --dart-define=ENV=prod \
+            --build-name=${{ steps.version.outputs.version }} \
+            --build-number=${{ github.run_number }}
+
+      - name: Build iOS Release
+        if: matrix.platform == 'ios'
+        run: |
+          flutter build ipa \
+            --release \
+            --dart-define=ENV=prod \
+            --build-name=${{ steps.version.outputs.version }} \
+            --build-number=${{ github.run_number }}
+
+      - name: Upload Android artifact
+        if: matrix.platform == 'android'
+        uses: actions/upload-artifact@v3
+        with:
+          name: adulian-driver-${{ steps.version.outputs.version }}-android
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Upload iOS artifact
+        if: matrix.platform == 'ios'
+        uses: actions/upload-artifact@v3
+        with:
+          name: adulian-driver-${{ steps.version.outputs.version }}-ios
+          path: build/ios/ipa/Runner.ipa
+          retention-days: 30
+
+      - name: Create Release Notes
+        if: matrix.platform == 'android'
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref }}
+          release_name: Adulian Driver ${{ steps.version.outputs.version }}
+          body: |
+            ## Release ${{ steps.version.outputs.version }}
+
+            ### Features & Fixes
+            - See commit history for details
+
+            ### Download
+            - [Android (AAB)](../../releases/download/${{ github.ref }}/app-release.aab)
+            - [iOS (IPA)](../../releases/download/${{ github.ref }}/Runner.ipa)
+
+            ### Installation
+            1. **iOS**: Upload to App Store Connect
+            2. **Android**: Upload to Google Play Console
+
+            ### Testing
+            - Test on physical devices before submission
+            - Check Firebase Crashlytics for issues
+            - Monitor analytics
+          draft: false
+          prerelease: false
